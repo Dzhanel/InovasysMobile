@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="InovasysMobile.Views.LoginPage"
+    Title="Login">
+
+    <VerticalStackLayout Padding="24" Spacing="12">
+
+        <Label Text="Login" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" />
+
+        <Entry Placeholder="Email" Text="{Binding Email}" />
+
+        <Entry  Placeholder="Password" IsPassword="True" Text="{Binding Password}" />
+
+        <Label
+            Text="{Binding ErrorMessage}"
+            TextColor="Red" />
+
+        <Button
+    Text="Login"
+    Command="{Binding LoginCommand}"
+    IsEnabled="{Binding Email}" />
+
+    </VerticalStackLayout>
+</ContentPage>
