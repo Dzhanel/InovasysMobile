@@ -1,4 +1,5 @@
 ﻿using System.Windows.Input;
+using InovasysMobile.Interfaces;
 using InovasysMobile.Models;
 
 namespace InovasysMobile.ViewModels;
@@ -7,9 +8,13 @@ public class EditUserViewModel : BaseViewModel, IQueryAttributable
 {
     public ICommand SaveCommand { get; }
 
-    public EditUserViewModel()
+    private readonly IUserService userService;
+    private int? userId;
+
+    public EditUserViewModel(IUserService _userService)
     {
-        SaveCommand = new Command(OnSave);
+        userService = _userService;
+        SaveCommand = new Command(async () => await OnSaveAsync());
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -22,12 +27,14 @@ public class EditUserViewModel : BaseViewModel, IQueryAttributable
         else
         {
             Title = "Add User";
+            userId = null;
         }
     }
 
     private void LoadUser(UserModel user)
     {
         Title = "Edit User";
+        userId = user.Id;
         Name = user.Name;
         Username = user.Username;
         Email = user.Email;
@@ -70,9 +77,76 @@ public class EditUserViewModel : BaseViewModel, IQueryAttributable
         set => SetProperty(ref isActive, value);
     }
 
-    private void OnSave()
+    private async Task OnSaveAsync()
     {
-        // TODO: Save logic
-        Shell.Current.GoToAsync("..");
+        if (IsBusy)
+            return;
+
+        if (string.IsNullOrWhiteSpace(Name)
+            || string.IsNullOrWhiteSpace(Username)
+            || string.IsNullOrWhiteSpace(Email))
+        {
+            await Shell.Current.DisplayAlert(
+                "Validation",
+                "Name, Username and Email are required.",
+                "OK");
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+
+            if (userId.HasValue)
+            {
+                var updateUser = new UserModel
+                {
+                    Id = userId.Value,
+                    Name = Name.Trim(),
+                    Username = Username.Trim(),
+                    Email = Email.Trim(),
+                    Phone = Phone?.Trim() ?? string.Empty,
+                    IsActive = IsActive
+                };
+
+                await userService.UpdateAsync(userId.Value, updateUser);
+                await Shell.Current.GoToAsync("..");
+            }
+            else
+            {
+                var createUser = new CreateUserModel
+                {
+                    Name = Name.Trim(),
+                    Username = Username.Trim(),
+                    Email = Email.Trim(),
+                    Phone = Phone?.Trim() ?? string.Empty,
+                    IsActive = IsActive
+                };
+
+                var createdUser = await userService.CreateAsync(createUser);
+
+                if (createdUser is null)
+                {
+                    await Shell.Current.DisplayAlert(
+                        "Error",
+                        "User could not be created.",
+                        "OK");
+                    return;
+                }
+
+                await Shell.Current.GoToAsync("..");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlert(
+                "Error",
+                $"An error occurred: {ex.Message}",
+                "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }

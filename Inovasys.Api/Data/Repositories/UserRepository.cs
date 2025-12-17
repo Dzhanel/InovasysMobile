@@ -12,9 +12,16 @@ namespace Inovasys.Api.Data.Repositories
         {
             context = _context;
         }
-        public async Task<int> CreateAsync(User user)
+        public async Task<User?> CreateAsync(CreateUserModel user)
         {
-            throw new NotImplementedException();
+            const string query = @"
+        INSERT INTO Users (Name, Username, Email, Phone, IsActive, CreatedAt, Password)
+        VALUES (@Name, @Username, @Email, @Phone, @IsActive, GETDATE(), '');
+        SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+            using var connection = context.CreateConnection();
+            int newId = await connection.ExecuteScalarAsync<int>(query, user);
+            return await GetByIdAsync(newId);
         }
 
         public async Task<IEnumerable<User>> GetAllAsync()
@@ -53,7 +60,7 @@ namespace Inovasys.Api.Data.Repositories
                 new { Id = id });
         }
 
-        public async Task<bool> UpdateAsync(User user)
+        public async Task<User?> UpdateAsync(User user)
         {
             const string query = @"
             UPDATE Users
@@ -67,8 +74,7 @@ namespace Inovasys.Api.Data.Repositories
 
             using var connection = context.CreateConnection();
             var affectedRows = await connection.ExecuteAsync(query, user);
-
-            return affectedRows > 0;
+            return affectedRows > 0 ? await GetByIdAsync(user!.Id!) : new User();
         }
     }
 }

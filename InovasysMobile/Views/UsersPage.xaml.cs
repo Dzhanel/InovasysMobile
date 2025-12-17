@@ -1,5 +1,4 @@
 using InovasysMobile.ViewModels;
-using System.Threading.Tasks;
 
 namespace InovasysMobile.Views;
 
@@ -14,10 +13,10 @@ public partial class UsersPage : ContentPage
 
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
         UsersCollectionView.SelectedItem = null;
-        await viewModel.LoadUsersAsync();
+        _ = viewModel.LoadUsersAsync();
     }
 }

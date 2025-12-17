@@ -1,6 +1,7 @@
 ﻿using Inovasys.Api.Data.Repositories.Interfaces;
 using Inovasys.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Inovasys.Api.Controllers
 {
@@ -27,12 +28,17 @@ namespace Inovasys.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] User user)
+        public async Task<IActionResult> Create([FromBody] CreateUserModel requestUser)
         {
-            if (!IsValid(user))
+            if (!IsValid(requestUser))
                 return BadRequest("Name, Username and Email are required.");
 
-            user.Id = await userRepository.CreateAsync(user);;
+            User? user = await userRepository.CreateAsync(requestUser);
+
+            if (user is null)
+            {
+                return BadRequest("Something went wrong while creating new user!"); 
+            }
 
             return CreatedAtAction(nameof(GetById), new { user.Id }, user);
         }
@@ -45,9 +51,20 @@ namespace Inovasys.Api.Controllers
 
             user.Id = id;
 
-            return await userRepository.UpdateAsync(user) ? NoContent() : NotFound();
+            var updatedUser = await userRepository.UpdateAsync(user);
+
+            if (updatedUser == null)
+                return NotFound();
+
+            return Ok(updatedUser);
         }
 
+        private static bool IsValid(CreateUserModel user)
+        {
+            return !string.IsNullOrWhiteSpace(user.Name)
+                && !string.IsNullOrWhiteSpace(user.Username)
+                && !string.IsNullOrWhiteSpace(user.Email);
+        }
         private static bool IsValid(User user)
         {
             return !string.IsNullOrWhiteSpace(user.Name)

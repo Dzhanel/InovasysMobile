@@ -29,15 +29,12 @@ public partial class UsersViewModel : BaseViewModel
             return;
         try
         {
-            if (IsBusy)
-            {
-                IsBusy = true;
-                Users.Clear();
+            IsBusy = true;
+            Users.Clear();
 
-                var users = await userService.GetAllAsync();
-                foreach (var user in users)
-                    Users.Add(user);
-            }
+            var users = await userService.GetAllAsync();
+            foreach (var user in users)
+                Users.Add(user);
         }
         catch (Exception ex)
         {
@@ -47,7 +44,7 @@ public partial class UsersViewModel : BaseViewModel
         {
             IsBusy = false;
         }
-        
+
     }
     private async void OnUserSelected(UserModel user)
     {

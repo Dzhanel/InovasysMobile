@@ -18,14 +18,25 @@ namespace InovasysMobile
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-            builder.Services.AddSingleton<HttpClient>();
-            builder.Services.AddSingleton<IUserService, UserService>();
-            builder.Services.AddSingleton<UsersPage>();
-            builder.Services.AddTransient<EditUserPage>();
+
+            string baseHost = "https://10.0.2.2:7123"; //for android emulator
             builder.Services.AddHttpClient<IUserService, UserService>(client =>
             {
-                client.BaseAddress = new Uri("http://10.0.2.2:7123/api/");
-            });
+                client.BaseAddress = new Uri($"{baseHost}/api/");
+            })
+#if DEBUG
+            .ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                return new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+                };
+            })
+#endif
+            ;
+
+            builder.Services.AddSingleton<UsersPage>();
+            builder.Services.AddTransient<EditUserPage>();
 
             builder.Services.AddSingleton<UsersViewModel>();
             builder.Services.AddTransient<EditUserViewModel>();

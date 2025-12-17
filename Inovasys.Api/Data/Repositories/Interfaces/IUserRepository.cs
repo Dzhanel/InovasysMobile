@@ -6,7 +6,7 @@ namespace Inovasys.Api.Data.Repositories.Interfaces
     {
         Task<IEnumerable<User>> GetAllAsync();
         Task<User?> GetByIdAsync(int id);
-        Task<int> CreateAsync(User user);
-        Task<bool> UpdateAsync(User user);
+        Task<User?> CreateAsync(CreateUserModel user);
+        Task<User?> UpdateAsync(User user);
     }
 }
