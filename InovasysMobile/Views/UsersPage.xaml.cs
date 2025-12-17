@@ -1,18 +1,23 @@
 using InovasysMobile.ViewModels;
+using System.Threading.Tasks;
 
 namespace InovasysMobile.Views;
 
 public partial class UsersPage : ContentPage
 {
-	public UsersPage(UsersViewModel viewModel)
+    private readonly UsersViewModel viewModel;
+	public UsersPage(UsersViewModel _viewModel)
 	{
 		InitializeComponent();
-        BindingContext = viewModel;
+        BindingContext = _viewModel;
+        viewModel = _viewModel;
+
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         UsersCollectionView.SelectedItem = null;
+        await viewModel.LoadUsersAsync();
     }
 }

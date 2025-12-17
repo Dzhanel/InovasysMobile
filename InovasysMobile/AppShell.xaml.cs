@@ -9,6 +9,7 @@ namespace InovasysMobile
             InitializeComponent();
 
             Routing.RegisterRoute(nameof(EditUserPage), typeof(EditUserPage));
+            
         }
     }
 }

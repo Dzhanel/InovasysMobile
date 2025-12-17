@@ -1,41 +1,54 @@
-﻿using System.Collections.ObjectModel;
-using System.Windows.Input;
+﻿using InovasysMobile.Interfaces;
 using InovasysMobile.Models;
 using InovasysMobile.Views;
+using System.Collections.ObjectModel;
+using System.Windows.Input;
 
 namespace InovasysMobile.ViewModels;
 
-public class UsersViewModel : BaseViewModel
+public partial class UsersViewModel : BaseViewModel
 {
     public ObservableCollection<UserModel> Users { get; }
 
+    private readonly IUserService userService;
+
     public ICommand AddUserCommand { get; }
     public ICommand UserSelectedCommand { get; }
-    public UsersViewModel()
+    public UsersViewModel(IUserService _userService)
     {
+        userService = _userService;
         Title = "Users";
+        Users = new ObservableCollection<UserModel>();
         AddUserCommand = new Command(OnAddUser);
         UserSelectedCommand = new Command<UserModel>(OnUserSelected);
-        
-        Users = new ObservableCollection<UserModel>
-        {
-            new() {
-                Name = "John Doe",
-                Username = "jdoe",
-                Email = "john@demo.com",
-                Phone = "123-456",
-                IsActive = true
-            },
-            new() {
-                Name = "Jane Smith",
-                Username = "jsmith",
-                Email = "jane@demo.com",
-                Phone = "987-654",
-                IsActive = false
-            }
-        };
     }
 
+    public async Task LoadUsersAsync()
+    {
+        if (IsBusy)
+            return;
+        try
+        {
+            if (IsBusy)
+            {
+                IsBusy = true;
+                Users.Clear();
+
+                var users = await userService.GetAllAsync();
+                foreach (var user in users)
+                    Users.Add(user);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+        
+    }
     private async void OnUserSelected(UserModel user)
     {
         if (user == null)

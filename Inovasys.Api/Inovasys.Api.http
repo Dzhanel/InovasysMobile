@@ -1,0 +1,6 @@
+@Inovasys.Api_HostAddress = http://localhost:5120
+
+GET {{Inovasys.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

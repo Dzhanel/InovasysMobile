@@ -35,8 +35,6 @@ public class EditUserViewModel : BaseViewModel, IQueryAttributable
         IsActive = user.IsActive;
     }
 
-    // 🔽 PROPERTIES (MVVM CORRECT)
-
     private string name = string.Empty;
     public string Name
     {
@@ -75,6 +73,6 @@ public class EditUserViewModel : BaseViewModel, IQueryAttributable
     private void OnSave()
     {
         // TODO: Save logic
-        Shell.Current.GoToAsync(".."); // back to Users
+        Shell.Current.GoToAsync("..");
     }
 }
